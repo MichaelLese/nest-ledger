@@ -2,7 +2,10 @@ FROM node:22-bookworm-slim AS dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY app/package.json ./app/package.json
-RUN npm ci
+# Skip lifecycle scripts: npm in this image would otherwise run better-sqlite3's
+# install script, which needs a build toolchain. better-sqlite3 13.x ships
+# bundled prebuilds, so scripts are unnecessary.
+RUN npm ci --ignore-scripts
 
 FROM dependencies AS build
 COPY app ./app
