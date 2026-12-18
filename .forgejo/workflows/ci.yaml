@@ -33,6 +33,9 @@ jobs:
           set -eu
           cd source/*
           python3 deployment/validate.py
-          npm ci --no-audit --no-fund
+          # Skip lifecycle scripts: the CI job image's npm runs them but the job
+          # container has no build toolchain. Both native deps ship bundled
+          # prebuilds (better-sqlite3 13.x) or platform packages (esbuild).
+          npm ci --ignore-scripts --no-audit --no-fund
           npm test
           npm run build
